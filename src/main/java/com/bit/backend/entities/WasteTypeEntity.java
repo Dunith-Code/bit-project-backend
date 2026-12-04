@@ -1,0 +1,39 @@
+package com.bit.backend.entities;
+
+import jakarta.persistence.*;
+
+/** Waste type management */
+@Entity@Table(name = "waste_type")
+public class WasteTypeEntity extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "type_name", nullable = false, unique = true)
+    private String typeName;
+
+    @Column(name = "description")
+    private String description;
+
+    // Low, Medium, or High
+    @Column(name = "hazard_level", nullable = false)
+    private String hazardLevel;
+
+    // true when only licensed collectors may handle this waste
+    @Column(name = "requires_special_license", nullable = false)
+    private boolean requiresSpecialLicense;
+
+    public WasteTypeEntity() {}
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTypeName() { return typeName; }
+    public void setTypeName(String typeName) { this.typeName = typeName; }
+    public String getDescription() { return description; }
+    public void setDescription(String typeDescription) { this.description = description; }
+    public String getHazardLevel() { return hazardLevel; }
+    public void setHazardLevel(String hazardLevel) { this.hazardLevel = hazardLevel; }
+    public boolean isRequiresSpecialLicense() { return requiresSpecialLicense; }
+    public void setRequiresSpecialLicense(boolean requiresSpecialLicense) { this.requiresSpecialLicense = requiresSpecialLicense; }
+}
