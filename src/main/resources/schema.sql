@@ -215,6 +215,59 @@ CREATE TABLE IF NOT EXISTS service_zone (
     CONSTRAINT fk_zone_status FOREIGN KEY (status_id) REFERENCES status(id)
 );
 
+USE haritha_db;
+
+-- 9. Waste Type Managment
+CREATE TABLE IF NOT EXISTS waste_type (
+                                          id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                          type_name VARCHAR(100) NOT NULL UNIQUE,
+                                          description VARCHAR(255),
+                                          hazard_level VARCHAR(20) NOT NULL DEFAULT 'Low', -- Low, Medium, High
+                                          requires_special_license BOOLEAN NOT NULL DEFAULT FALSE,
+                                          created_date DATETIME,
+                                          created_by BIGINT,
+                                          updated_date DATETIME NULL,
+                                          updated_by BIGINT NULL
+);
+
+-- Privileges
+INSERT INTO system_authentications (auth_id, auth_description, assigned)
+SELECT v.auth_id, v.auth_description, 1
+FROM (SELECT 45 AS auth_id, 'WASTE_TYPE_VIEW' AS auth_description
+      UNION ALL SELECT 46, 'WASTE_TYPE_CREATE'
+      UNION ALL SELECT 47, 'WASTE_TYPE_UPDATE'
+      UNION ALL SELECT 48, 'WASTE_TYPE_DELETE') v
+WHERE NOT EXISTS (SELECT 1 FROM system_authentications s WHERE s.auth_id = v.auth_id);
+
+-- Give Admin the new privileges
+INSERT INTO auth_group_authentication (auth_group_id, auth_id)
+SELECT ag.id, sa.auth_id
+FROM auth_groups ag
+         CROSS JOIN system_authentications sa
+WHERE ag.group_name = 'Administrators'
+  AND sa.auth_id IN (45, 46, 47, 48)
+  AND NOT EXISTS (
+    SELECT 1 FROM auth_group_authentication x
+    WHERE x.auth_group_id = ag.id AND x.auth_id = sa.auth_id
+);
+
+-- Real data
+INSERT INTO waste_type (type_name, description, hazard_level, requires_special_license, created_date)
+SELECT v.n, v.d, v.h, v.l, NOW()
+FROM (SELECT 'Organic Waste' AS n, 'Food scraps, vegetable and fruit waste, garden waste' AS d, 'Low' AS h, 0 AS l
+      UNION ALL SELECT 'Plastic Waste', 'Bottles, bags, containers and packaging', 'Low', 0
+      UNION ALL SELECT 'Glass', 'Bottles, jars and broken glass', 'Medium', 0
+      UNION ALL SELECT 'Metal', 'Cans, tins and scrap metal', 'Low', 0
+      UNION ALL SELECT 'Electronic Waste', 'Old phones, computers, TVs and appliances (e-waste)', 'Medium', 0
+      UNION ALL SELECT 'Hazardous Waste', 'Paints, chemicals, solvents, batteries and pesticides', 'High', 1
+      UNION ALL SELECT 'Medical Waste', 'Syringes, bandages and expired medicines', 'High', 1
+      UNION ALL SELECT 'Bulky and Construction Waste', 'Furniture, mattresses, bricks, tiles and rubble', 'Medium', 0
+      UNION ALL SELECT 'Mixed waste', 'General household waste that is not separated', 'Low', 0) v
+WHERE NOT EXISTS (SELECT 1 FROM waste_type w WHERE w.type_name = v.n);
+
+
+
+
 -- Zone privileges
 INSERT INTO system_authentications (auth_id, auth_description, assigned)
 SELECT v.auth_id, v.auth_description, 1
