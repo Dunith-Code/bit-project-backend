@@ -13,6 +13,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByLogin(String login);
 
+    // Create - is this login already taken?
+    boolean existsByLogin(String login);
+
+    // Update - is this login taken by a different user?
+    boolean existsByLoginAndIdNot(String login, Long id);
+
     /**
      * Returns privilege (auth) IDs for a user from active privilege groups only.
      */
