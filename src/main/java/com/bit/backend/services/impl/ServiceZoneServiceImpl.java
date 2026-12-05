@@ -9,6 +9,7 @@ import com.bit.backend.repositories.ServiceZoneRepository;
 import com.bit.backend.repositories.StatusRepository;
 import com.bit.backend.services.ServiceZoneServiceI;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,8 @@ import java.util.List;
 
 @Service
 public class ServiceZoneServiceImpl implements ServiceZoneServiceI {
+
+    private static final Sort BY_NAME = Sort.by("zoneName");
 
     private final ServiceZoneRepository zoneRepository;
     private final StatusRepository statusRepository;
@@ -30,10 +33,11 @@ public class ServiceZoneServiceImpl implements ServiceZoneServiceI {
         this.zoneMapper = zoneMapper;
     }
 
+    /** Create - name required, unique, and within length */
     @Override
     @Transactional
     public ServiceZoneDto addZone(ServiceZoneDto dto) {
-        validate(dto);
+        validate(dto);                      // already an INSERT
         if (zoneRepository.existsByZoneNameIgnoreCase(dto.getZoneName().trim())) {
             throw new AppException("A zone with this name already exists", HttpStatus.BAD_REQUEST);
         }
@@ -44,22 +48,30 @@ public class ServiceZoneServiceImpl implements ServiceZoneServiceI {
 
         ServiceZoneEntity saved = zoneRepository.save(entity);
         if (saved.getZoneCode() == null || saved.getZoneCode().isBlank()) {
-            saved.setZoneCode(String.format("Zone-%03d", saved.getId()));
+            saved.setZoneCode(String.format("ZONE-%03d", saved.getId()));
             saved = zoneRepository.save(saved);
         }
         return zoneMapper.toDto(saved);
     }
 
+    // all zones, sorted by name
     @Override
     public List<ServiceZoneDto> getAllZones() {
-        return zoneMapper.toDtoList(zoneRepository.findAll());
+        return zoneMapper.toDtoList(zoneRepository.findAll(BY_NAME));
     }
 
+    // Active zones only, sorted by name
     @Override
     public ServiceZoneDto getZoneById(long id) {
         return zoneMapper.toDto(find(id));
     }
 
+    @Override
+    public List<ServiceZoneDto> getActivateZones() {
+        return zoneMapper.toDtoList(zoneRepository.findByStatus_Name("Active", BY_NAME));
+    }
+
+    // Update - a zone may keep its own name
     @Override
     @Transactional
     public ServiceZoneDto updateZone(long id, ServiceZoneDto dto) {
@@ -75,6 +87,7 @@ public class ServiceZoneServiceImpl implements ServiceZoneServiceI {
         return zoneMapper.toDto(zoneRepository.save(existing));
     }
 
+    // Delete - refused if other records still use this zone
     @Override
     @Transactional
     public ServiceZoneDto deleteZone(long id) {
@@ -100,6 +113,15 @@ public class ServiceZoneServiceImpl implements ServiceZoneServiceI {
         if (dto.getZoneName() == null || dto.getZoneName().isBlank()) {
             throw new AppException("Zone name is required", HttpStatus.BAD_REQUEST);
         }
+        if (dto.getZoneName().trim().length() > 100) {
+            throw new AppException("Zone name must be 100 characters or less", HttpStatus.BAD_REQUEST);
+        }
+        if (dto.getCity() != null && dto.getCity().length() > 100) {
+            throw new AppException("City must be 100 characters or less", HttpStatus.BAD_REQUEST);
+        }
+        if (dto.getDescription() != null && dto.getDescription().length() > 255) {
+            throw new AppException("Description must be 255 characters or less", HttpStatus.BAD_REQUEST);
+        }
     }
 
     private StatusEntity resolveStatus(ServiceZoneDto dto) {
@@ -107,7 +129,7 @@ public class ServiceZoneServiceImpl implements ServiceZoneServiceI {
             throw new AppException("Status is required", HttpStatus.BAD_REQUEST);
         }
         return statusRepository.findById(dto.getStatus().getId())
-                .orElseThrow(() -> new AppException("Status not Found", HttpStatus.BAD_REQUEST));
+                .orElseThrow(() -> new AppException("Status not found", HttpStatus.BAD_REQUEST));
     }
 }
 
