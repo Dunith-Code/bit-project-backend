@@ -1,6 +1,8 @@
 package com.bit.backend.entities;
 
 import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Waste type management */
 @Entity@Table(name = "waste_type")
@@ -24,6 +26,10 @@ public class WasteTypeEntity extends AuditableEntity {
     @Column(name = "requires_special_license", nullable = false)
     private boolean requiresSpecialLicense;
 
+    // INVERSE RELATIONSHIP
+    @ManyToMany(mappedBy = "wasteTypes", fetch = FetchType.LAZY)
+    private Set<CollectorEntity> collectors = new HashSet<>();
+
     public WasteTypeEntity() {}
 
     public Long getId() { return id; }
@@ -31,9 +37,13 @@ public class WasteTypeEntity extends AuditableEntity {
     public String getTypeName() { return typeName; }
     public void setTypeName(String typeName) { this.typeName = typeName; }
     public String getDescription() { return description; }
-    public void setDescription(String typeDescription) { this.description = description; }
+    public void setDescription(String description) { this.description = description; }
     public String getHazardLevel() { return hazardLevel; }
     public void setHazardLevel(String hazardLevel) { this.hazardLevel = hazardLevel; }
     public boolean isRequiresSpecialLicense() { return requiresSpecialLicense; }
     public void setRequiresSpecialLicense(boolean requiresSpecialLicense) { this.requiresSpecialLicense = requiresSpecialLicense; }
+
+    // ADDED GETTER AND SETTER FOR COLLECTORS
+    public Set<CollectorEntity> getCollectors() { return collectors; }
+    public void setCollectors(Set<CollectorEntity> collectors) { this.collectors = collectors; }
 }
