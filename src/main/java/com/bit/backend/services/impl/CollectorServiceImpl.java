@@ -176,6 +176,7 @@ public class CollectorServiceImpl implements CollectorServiceI {
         entity.setVehicleNumber(dto.getVehicleNumber());
         entity.setMaxCapacityKg(dto.getMaxCapacityKg());
         entity.setRating(dto.getRating());
+        entity.setSpecialLicense(dto.isSpecialLicense());
     }
 
     private void validate(CollectorDto dto) {

@@ -3,6 +3,8 @@ package com.bit.backend.entities;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 // Collector profile (Module 7): one profile per user
 @Entity
@@ -42,10 +44,22 @@ public class CollectorEntity extends AuditableEntity {
     @Column(name = "rating", precision = 3, scale = 2)
     private BigDecimal rating;
 
+    // true when the collector holds a licence for hazardous or medical waste
+    @Column(name = "special_license", nullable = false)
+    private boolean specialLicense = false;
+
     // Pending, Active, Busy, Inactive or Rejected
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "status_id", nullable = false)
     private StatusEntity status;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "collector_waste_type",
+            joinColumns = @JoinColumn(name = "collector_id"),
+            inverseJoinColumns = @JoinColumn(name = "waste_type_id")
+    )
+    private Set<WasteTypeEntity> wasteTypes = new HashSet<>();
 
     public CollectorEntity() {}
 
@@ -71,4 +85,12 @@ public class CollectorEntity extends AuditableEntity {
     public void setRating(BigDecimal rating) { this.rating = rating; }
     public StatusEntity getStatus() { return status; }
     public void setStatus(StatusEntity status) { this.status = status; }
+
+    // ADDED GETTER AND SETTER FOR LICENSE
+    public boolean isSpecialLicense() { return specialLicense; }
+    public void setSpecialLicense(boolean specialLicense) { this.specialLicense = specialLicense; }
+
+    // ADDED GETTER AND SETTER FOR WASTE TYPES
+    public Set<WasteTypeEntity> getWasteTypes() { return wasteTypes; }
+    public void setWasteTypes(Set<WasteTypeEntity> wasteTypes) { this.wasteTypes = wasteTypes; }
 }

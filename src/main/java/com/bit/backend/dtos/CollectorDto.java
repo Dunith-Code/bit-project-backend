@@ -23,6 +23,7 @@ public class CollectorDto {
     private BigDecimal maxCapacityKg;
     private BigDecimal rating;                 // 0 to 5
     private StatusDto status;
+    private boolean specialLicense;        // holds a licence for hazardous or medical waste
 
     public CollectorDto() {}
 
@@ -50,6 +51,8 @@ public class CollectorDto {
     public void setRating(BigDecimal rating) { this.rating = rating; }
     public StatusDto getStatus() { return status; }
     public void setStatus(StatusDto status) { this.status = status; }
+    public boolean isSpecialLicense() { return specialLicense; }
+    public void setSpecialLicense(boolean specialLicense) { this.specialLicense = specialLicense; }
 
     // Accepts status as a number (1) or an object ({ "id": 1 })
     @JsonSetter("status")
